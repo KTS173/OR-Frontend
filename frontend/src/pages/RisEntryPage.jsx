@@ -2,27 +2,12 @@ import { operatingRooms, operationTypes, operationUrgencies, operationOutcomes }
 import { useMemo, useState } from 'react'
 import './RisEntryPage.css'
 
-const operationDepartments = [
-  { code: '36MED', name: 'Medicine Unit (แผนกอายุรกรรม)' },
-  { code: '36ER', name: 'Emergency Service Department' },
-  { code: '36SUR', name: 'Surgery Unit (ศัลยกรรม)' },
-  { code: '36W5', name: 'Ward 5A' },
-  { code: '36W6', name: 'Ward 6A' },
-  { code: '36ICU1', name: 'ICU1' },
-  { code: '36OR', name: 'Operating Room' },
-  { code: '36CSO', name: 'Cashier OPD' },
-  { code: '36W7', name: 'Ward 7A' },
-  { code: '36W8', name: 'Ward 8A' },
-  { code: '36W9', name: 'Ward 9A' },
-  { code: '36W10', name: 'Ward 10A' },
-]
-
 const TextField = ({ id, label, type = 'text', className = '', ...props }) => <label className={`ris-field ${className}`}><span>{label}</span><input id={id} type={type} {...props} /></label>
 const SelectField = ({ id, label, className = '', children, ...props }) => <label className={`ris-field ${className}`}><span>{label}</span><select id={id} {...props}>{children}</select></label>
 const TextArea = ({ id, label, className = '', ...props }) => <label className={`ris-field ${className}`}><span>{label}</span><textarea id={id} rows="3" {...props} /></label>
 
 const emptyOperation = () => ({
-  operationDepartment: '', surgeon: '', secondSurgeon: '', thirdSurgeon: '',
+  surgeon: '', secondSurgeon: '', thirdSurgeon: '',
   operatingRoom: '', urgency: '', operationType: '', primaryBodySite: '',
   preoperativeDiagnosis: '', procedureName: '', procedureFreeText: '', anesthesiologist: '', anesthesiaType: '',
   scrubNurse: '', circulatingNurse: '', anesthesiaNurse: '', implantPresent: '', implant: '',
@@ -33,15 +18,11 @@ function OperationFields({ index, operation, onChange }) {
   const fieldId = (name) => index === 0 ? name : `${name}-${suffix}`
   const update = (field) => (event) => onChange(index, field, event.target.value)
   return <div className="ris-grid ris-operation-grid">
-    <SelectField id={fieldId('operationDepartment')} label="Operation Department" className="ris-op-span-4" value={operation.operationDepartment} onChange={update('operationDepartment')}>
-      <option value="">Select</option>
-      {operationDepartments.map(({ code, name }) => <option key={code} value={name}>{code} - {name}</option>)}
-    </SelectField>
-    <SelectField id={fieldId('operatingRoom')} label="Resource / Operating Room" className="ris-op-span-4" value={operation.operatingRoom} onChange={update('operatingRoom')}>
+    <SelectField id={fieldId('operatingRoom')} label="Resource / Operating Room" className="ris-op-span-6" value={operation.operatingRoom} onChange={update('operatingRoom')}>
       <option value="">Select</option>
       {operatingRooms.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
     </SelectField>
-    <SelectField id={fieldId('operationType')} label="Operation Type" className="ris-op-span-4" value={operation.operationType} onChange={update('operationType')}><option value="">Select</option>{operationTypes.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</SelectField>
+    <SelectField id={fieldId('operationType')} label="Operation Type" className="ris-op-span-6" value={operation.operationType} onChange={update('operationType')}><option value="">Select</option>{operationTypes.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</SelectField>
     <TextField id={fieldId('surgeon')} label="Surgeon" className="ris-op-span-4" value={operation.surgeon} onChange={update('surgeon')} />
     <TextField id={fieldId('secondSurgeon')} label="Second Surgeon" className="ris-op-span-4" value={operation.secondSurgeon} onChange={update('secondSurgeon')} />
     <TextField id={fieldId('thirdSurgeon')} label="Third Surgeon" className="ris-op-span-4" value={operation.thirdSurgeon} onChange={update('thirdSurgeon')} />

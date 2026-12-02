@@ -1,3 +1,4 @@
+import { loginLandingPath } from '../utils/sidebarRoles.js'
 import { LogIn, ShieldCheck } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useState } from 'react'
@@ -10,7 +11,7 @@ export default function LoginPage() {
   const handleSubmit = async (event) => {
     event.preventDefault(); setSubmitting(true); setError('')
     const form = new FormData(event.currentTarget)
-    try { const user = await api.login(form.get('username'), form.get('password')); sessionStorage.setItem('or-smart-auth', 'true'); sessionStorage.setItem('or-smart-user', JSON.stringify(user)); navigate('/dashboard') }
+    try { const user = await api.login(form.get('username'), form.get('password')); sessionStorage.setItem('or-smart-auth', 'true'); sessionStorage.setItem('or-smart-user', JSON.stringify(user)); navigate(loginLandingPath(user.role)) }
     catch (reason) { setError(reason.message) }
     finally { setSubmitting(false) }
   }

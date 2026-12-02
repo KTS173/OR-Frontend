@@ -25,6 +25,7 @@ import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { useApiQuery } from '../../hooks/useApiQuery.js'
 import { api } from '../../services/api.js'
+import { sidebarPathsForRole } from '../../utils/sidebarRoles.js'
 
 const primaryMenu = [
   { label: 'แดชบอร์ด', path: '/dashboard', icon: LayoutDashboard },
@@ -130,14 +131,12 @@ export default function Sidebar({ open, onClose }) {
     notifications: unseenCount('notifications'),
   }
   const role = String(currentUser?.role || '').toUpperCase()
-  const isAdmin = role === 'ADMIN'
-  const isDoctor = ['DOCTOR', 'PHYSICIAN'].includes(role)
-  const visiblePrimaryMenu = isAdmin ? primaryMenu : isDoctor
-    ? primaryMenu.filter(item => ['/dashboard', '/history'].includes(item.path))
-    : primaryMenu.filter(item => ['/dashboard', '/calendar', '/history', '/my-follow-ups', role.includes('OR') ? '/or-validation' : role.includes('IPD') ? '/ipd-queue' : '/opd-queue'].includes(item.path))
-  const visibleSsiMenu = isAdmin ? ssiMenu : isDoctor ? ssiMenu.filter(item => item.path === '/doctor-review') : ssiMenu.filter(item => item.path !== '/doctor-review')
-  const visibleReportMenu = reportMenu
-  const visibleAdminMenu = isAdmin ? adminMenu : []
+  const allowedPaths = sidebarPathsForRole(role)
+  const visibleMenu = items => allowedPaths === null ? items : items.filter(item => allowedPaths.includes(item.path))
+  const visiblePrimaryMenu = visibleMenu(primaryMenu)
+  const visibleSsiMenu = visibleMenu(ssiMenu)
+  const visibleReportMenu = visibleMenu(reportMenu)
+  const visibleAdminMenu = visibleMenu(adminMenu)
 
   useEffect(() => {
     const refresh = () => { refetch(); refetchFollowUps(); refetchNotifications() }
@@ -185,15 +184,10 @@ export default function Sidebar({ open, onClose }) {
 
         <div className="pointer-events-none -mt-[55px] mb-[35px] px-[55px] text-[14px] text-blue-100/85">post discharge surveillance</div>
         <nav className="or-scrollbar min-h-0 flex-1 overflow-y-auto px-6 pt-4 pb-5 lg:overflow-visible">
-          <div className="space-y-1"><NavItems items={visiblePrimaryMenu} onNavigate={handleNavigate} counts={counts} /></div>
-          <div className="my-2 border-t border-white/10" />
-          <div className="space-y-1"><NavItems items={visibleSsiMenu} onNavigate={handleNavigate} counts={counts} /></div>
-          <div className="my-2 border-t border-white/10" />
-          <div className="space-y-1"><NavItems items={visibleReportMenu} onNavigate={handleNavigate} counts={counts} /></div>
-          <div className="my-2 border-t border-white/10" />
-          <div className="space-y-1">
-          <NavItems items={visibleAdminMenu} onNavigate={handleNavigate} counts={counts} />
-          </div>
+          {[visiblePrimaryMenu, visibleSsiMenu, visibleReportMenu, visibleAdminMenu].filter(items => items.length).map((items, index) => <div key={items[0].path}>
+            {index > 0 && <div className="my-2 border-t border-white/10" />}
+            <div className="space-y-1"><NavItems items={items} onNavigate={handleNavigate} counts={counts} /></div>
+          </div>)}
         </nav>
 
         <div className="shrink-0 px-6 pb-6">

@@ -79,7 +79,6 @@ const readDataFromPage = async () => {
         anesthesiaNurse: record.anesthesiaNurse || '',
         implantPresent: record.implantPresent === '' || record.implantPresent == null ? null : String(record.implantPresent) === 'true',
         implant: record.implant || '',
-        department: record.operationDepartment || '',
         operatingRoom: record.operatingRoom || '',
         urgency: record.urgency || '',
         operationType: record.operationType || '',
